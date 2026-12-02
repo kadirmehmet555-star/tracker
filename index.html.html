@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>December 2026 — Finishing The Year Strong | Aylık Takip Defteri</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f8f7f3;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.14) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: #1e293b;
+    }
+
+    /* Subtle custom scrollbar for the 31-day grid */
+    .grid-scroll::-webkit-scrollbar {
+      height: 8px;
+    }
+    .grid-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    .grid-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .grid-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    .task-cell {
+      transition: transform 0.1s ease, background-color 0.15s ease;
+      user-select: none;
+    }
+    .task-cell:active {
+      transform: scale(0.9);
+    }
+
+    .spiral-ring {
+      background: repeating-linear-gradient(
+        to right,
+        transparent 0px,
+        transparent 16px,
+        #334155 16px,
+        #334155 21px,
+        transparent 21px,
+        transparent 34px
+      );
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased pb-12">
+
+  <!-- Top Navigation & Header -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand / Month Title -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <i data-lucide="notebook-pen" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 id="headerMonthTitle" class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 uppercase truncate">
+              DECEMBER 2026
+            </h1>
+            <span id="headerMottoBadge" class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-200">
+              FINISHING THE YEAR STRONG
+            </span>
+          </div>
+          <div class="flex items-center gap-2 text-xs text-slate-500 mt-0.5">
+            <span id="saveStatus" class="inline-flex items-center gap-1 text-emerald-700 font-medium">
+              <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+              <span>Otomatik kaydedildi</span>
+            </span>
+            <span class="text-slate-300">•</span>
+            <span id="storageInfo" class="truncate">Tarayıcıda saklanır</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Month Switcher & Controls -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <!-- Month Nav -->
+        <div class="inline-flex items-center bg-slate-100 rounded-lg p-1 border border-slate-200">
+          <button id="prevMonthBtn" type="button" title="Önceki Ay" class="p-1.5 rounded-md text-slate-600 hover:bg-white hover:text-slate-900 hover:shadow-xs transition">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          </button>
+          <span id="monthShortLabel" class="px-2.5 text-xs font-bold text-slate-800 select-none min-w-[84px] text-center">
+            Ara 2026
+          </span>
+          <button id="nextMonthBtn" type="button" title="Sonraki Ay" class="p-1.5 rounded-md text-slate-600 hover:bg-white hover:text-slate-900 hover:shadow-xs transition">
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- View Mode Switcher -->
+        <div class="inline-flex items-center bg-slate-100 rounded-lg p-1 border border-slate-200">
+          <button id="tabNotebookBtn" type="button" class="px-3 py-1.5 rounded-md text-xs font-semibold transition bg-white text-slate-900 shadow-sm">
+            Defter
+          </button>
+          <button id="tabDailyBtn" type="button" class="px-3 py-1.5 rounded-md text-xs font-semibold transition text-slate-600 hover:text-slate-900">
+            Günlük Giriş
+          </button>
+        </div>
+
+        <!-- Backup / Settings Menu Button -->
+        <button id="openBackupModalBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition shadow-xs">
+          <i data-lucide="hard-drive-download" class="w-3.5 h-3.5 text-indigo-600"></i>
+          <span class="hidden sm:inline">Yedekle / Ayarlar</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
+
+    <!-- KPI Summary Row -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="bg-white/95 rounded-2xl p-4 border border-slate-200/90 shadow-xs">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Görev Başarısı</span>
+          <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <i data-lucide="check-check" class="w-4 h-4"></i>
+          </span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpiTaskRate" class="text-2xl font-extrabold text-slate-900">0%</span>
+          <span id="kpiTaskDetail" class="text-xs text-slate-500">0 / 0 işaretli</span>
+        </div>
+      </div>
+
+      <div class="bg-white/95 rounded-2xl p-4 border border-slate-200/90 shadow-xs">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Ortalama Uyku</span>
+          <span class="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center">
+            <i data-lucide="moon" class="w-4 h-4"></i>
+          </span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpiAvgSleep" class="text-2xl font-extrabold text-slate-900">—</span>
+          <span id="kpiSleepDays" class="text-xs text-slate-500">0 gün kayıtlı</span>
+        </div>
+      </div>
+
+      <div class="bg-white/95 rounded-2xl p-4 border border-slate-200/90 shadow-xs">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Ruh Hali Ort.</span>
+          <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+            <i data-lucide="smile" class="w-4 h-4"></i>
+          </span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpiMoodLabel" class="text-lg sm:text-xl font-extrabold text-slate-900 truncate">—</span>
+        </div>
+      </div>
+
+      <div class="bg-white/95 rounded-2xl p-4 border border-slate-200/90 shadow-xs">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Verimlilik Ort.</span>
+          <span class="w-8 h-8 rounded-lg bg-violet-50 text-violet-600 flex items-center justify-center">
+            <i data-lucide="zap" class="w-4 h-4"></i>
+          </span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpiProdLabel" class="text-lg sm:text-xl font-extrabold text-slate-900 truncate">—</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 1: NOTEBOOK VIEW (Full 31-day Grid + 3 Line Charts)
+         ========================================================= -->
+    <div id="notebookView" class="space-y-6">
+
+      <!-- Daily Tasks Card -->
+      <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+        <div class="px-4 sm:px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 bg-slate-50/60">
+          <div>
+            <h2 class="text-sm sm:text-base font-extrabold text-slate-900 tracking-wide uppercase flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span>
+              DAILY TASKS
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Hücrelere tıklayarak değiştir: <span class="font-semibold text-emerald-600">✓ Yapıldı</span> → <span class="font-semibold text-rose-500">✗ Yapılmadı</span> → Boş
+            </p>
+          </div>
+
+          <form id="addTaskForm" class="flex items-center gap-2 w-full sm:w-auto">
+            <input
+              id="newTaskInput"
+              type="text"
+              placeholder="Yeni görev ekle..."
+              maxlength="42"
+              class="flex-1 sm:w-52 px-3 py-1.5 text-xs sm:text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-800"
+            />
+            <button type="submit" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800 transition shrink-0">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              Ekle
+            </button>
+          </form>
+        </div>
+
+        <!-- Scrollable 1-31 Table -->
+        <div class="overflow-x-auto grid-scroll">
+          <table class="w-full border-collapse text-left">
+            <thead>
+              <tr id="taskTableHeadRow" class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-600">
+                <!-- Populated by JS -->
+              </tr>
+            </thead>
+            <tbody id="taskTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Decorative Spiral Notebook Divider -->
+      <div class="flex items-center justify-center py-1" aria-hidden="true">
+        <div class="w-full h-3 spiral-ring opacity-25 rounded-full"></div>
+      </div>
+
+      <!-- Active Day Selector Bar for Quick Chart Logging -->
+      <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <i data-lucide="sliders-horizontal" class="w-4 h-4 text-indigo-600"></i>
+              Günlük Uyku, Ruh Hali ve Verimlilik Girişi
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Aşağıdan bir gün seç ve değerleri işaretle — alttaki grafikler anında güncellenir ve kaydedilir.
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <label for="chartDaySelect" class="text-xs font-semibold text-slate-600">Seçili Gün:</label>
+            <select id="chartDaySelect" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500">
+              <!-- Populated by JS -->
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <!-- Sleep Quick Input -->
+          <div class="rounded-xl bg-sky-50/70 border border-sky-200/80 p-3.5">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-sky-900 uppercase tracking-wide">Uyku (Saat)</span>
+              <span id="quickSleepValueBadge" class="text-xs font-extrabold px-2 py-0.5 rounded-md bg-white text-sky-700 border border-sky-200">—</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="quickSleepRange" type="range" min="0" max="12" step="0.5" value="6" class="flex-1 accent-sky-600 cursor-pointer" />
+              <button id="quickSleepSaveBtn" type="button" class="px-2.5 py-1 rounded-lg bg-sky-600 text-white text-xs font-semibold hover:bg-sky-700 transition">
+                Kaydet
+              </button>
+              <button id="quickSleepClearBtn" type="button" title="Bu günü temizle" class="p-1.5 rounded-lg bg-white border border-sky-200 text-slate-500 hover:text-rose-600 hover:border-rose-200 transition">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+            <div class="flex justify-between text-[10px] font-medium text-sky-700/70 mt-1 px-0.5">
+              <span>0s</span><span>2s</span><span>4s</span><span>6s</span><span>8s</span><span>10s</span><span>12s</span>
+            </div>
+          </div>
+
+          <!-- Mood Quick Input -->
+          <div class="rounded-xl bg-amber-50/70 border border-amber-200/80 p-3.5">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-amber-900 uppercase tracking-wide">Ruh Hali (Mood)</span>
+              <button id="quickMoodClearBtn" type="button" class="text-[11px] font-semibold text-amber-700 hover:text-rose-600 transition">Temizle</button>
+            </div>
+            <div id="quickMoodButtons" class="grid grid-cols-5 gap-1.5">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Productivity Quick Input -->
+          <div class="rounded-xl bg-violet-50/70 border border-violet-200/80 p-3.5">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-violet-900 uppercase tracking-wide">Verimlilik</span>
+              <button id="quickProdClearBtn" type="button" class="text-[11px] font-semibold text-violet-700 hover:text-rose-600 transition">Temizle</button>
+            </div>
+            <div id="quickProdButtons" class="grid grid-cols-5 gap-1.5">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Three Tracker Charts (Matching the Notebook Page) -->
+      <section class="space-y-5">
+        <!-- Sleep Tracker Chart -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-900 uppercase tracking-wide">
+                SLEEP TRACKER <span class="text-slate-400 font-semibold">[IN HOURS]</span>
+              </h3>
+              <p class="text-xs text-slate-500">Grafikteki bir güne tıklayarak o günü seçebilirsin.</p>
+            </div>
+            <span id="sleepChartSummary" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-sky-50 text-sky-800 border border-sky-200">
+              Ort: —
+            </span>
+          </div>
+          <div class="relative h-64 sm:h-72 w-full">
+            <canvas id="sleepChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Mood Tracker Chart -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-900 uppercase tracking-wide">
+                MOOD TRACKER
+              </h3>
+              <p class="text-xs text-slate-500">Sad → Tired → Neutral → Happy → Very Happy</p>
+            </div>
+            <span id="moodChartSummary" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+              Kayıt: 0 gün
+            </span>
+          </div>
+          <div class="relative h-64 sm:h-72 w-full">
+            <canvas id="moodChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Productivity Tracker Chart -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-900 uppercase tracking-wide">
+                PRODUCTIVITY TRACKER
+              </h3>
+              <p class="text-xs text-slate-500">Low Productive → Slightly → Moderately → Productive → Highly Productive</p>
+            </div>
+            <span id="prodChartSummary" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-violet-50 text-violet-800 border border-violet-200">
+              Kayıt: 0 gün
+            </span>
+          </div>
+          <div class="relative h-64 sm:h-72 w-full">
+            <canvas id="prodChart"></canvas>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- =========================================================
+         VIEW 2: DAILY CHECK-IN VIEW (Mobile-friendly focused mode)
+         ========================================================= -->
+    <div id="dailyView" class="hidden space-y-5">
+      <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+          <div class="flex items-center gap-2">
+            <button id="dailyPrevDayBtn" type="button" class="p-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 transition">
+              <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            </button>
+            <div class="text-center min-w-[140px]">
+              <div id="dailyDateTitle" class="text-base sm:text-lg font-extrabold text-slate-900">2 Aralık 2026</div>
+              <div id="dailyProgressSub" class="text-xs text-slate-500">0 / 13 görev tamamlandı</div>
+            </div>
+            <button id="dailyNextDayBtn" type="button" class="p-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 transition">
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <button id="dailyGoTodayBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+            Bugüne Git
+          </button>
+        </div>
+
+        <!-- Daily Task Cards -->
+        <div class="mt-4">
+          <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">Günlük Görevler</h3>
+          <div id="dailyTaskList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Daily Metrics -->
+        <div class="mt-6 pt-5 border-t border-slate-100 grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="rounded-xl bg-sky-50/70 border border-sky-200 p-4">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-sky-900 uppercase">Uyku Süresi</span>
+              <span id="dailySleepVal" class="text-sm font-extrabold text-sky-700">—</span>
+            </div>
+            <input id="dailySleepRange" type="range" min="0" max="12" step="0.5" value="6" class="w-full accent-sky-600 cursor-pointer" />
+            <div class="flex items-center justify-between mt-3 gap-2">
+              <button id="dailySleepSaveBtn" type="button" class="flex-1 py-1.5 rounded-lg bg-sky-600 text-white text-xs font-semibold hover:bg-sky-700 transition">
+                Uykuyu Kaydet
+              </button>
+              <button id="dailySleepClearBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-white border border-sky-200 text-xs font-semibold text-slate-600 hover:text-rose-600 transition">
+                Sil
+              </button>
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-amber-50/70 border border-amber-200 p-4">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-amber-900 uppercase">Ruh Hali</span>
+              <span id="dailyMoodVal" class="text-xs font-bold text-amber-700">—</span>
+            </div>
+            <div id="dailyMoodPicker" class="space-y-1.5">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-violet-50/70 border border-violet-200 p-4">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-violet-900 uppercase">Verimlilik</span>
+              <span id="dailyProdVal" class="text-xs font-bold text-violet-700">—</span>
+            </div>
+            <div id="dailyProdPicker" class="space-y-1.5">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+  </main>
+
+  <!-- Backup & Settings Modal -->
+  <div id="backupModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+          <i data-lucide="shield-check" class="w-5 h-5 text-emerald-600"></i>
+          Veri Yedekleme ve Ayarlar
+        </h3>
+        <button id="closeBackupModalBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-5">
+        <!-- Persistence Info -->
+        <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3.5 text-xs text-emerald-900 leading-relaxed">
+          <strong>Verilerin sıfırlanmaz:</strong> Yaptığın her işaretleme anında tarayıcının yerel hafızasına (<code class="font-mono bg-emerald-100 px-1 rounded">localStorage</code>) kaydedilir. Farklı cihaza geçmek veya ekstra güvence için aşağıdan JSON yedeği indirebilirsin.
+        </div>
+
+        <!-- Motto Edit -->
+        <div>
+          <label for="mottoInput" class="block text-xs font-bold text-slate-700 mb-1.5">Bu Ayın Mottosu / Başlığı</label>
+          <div class="flex gap-2">
+            <input id="mottoInput" type="text" maxlength="48" class="flex-1 px-3 py-2 text-xs sm:text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900/20" />
+            <button id="saveMottoBtn" type="button" class="px-3 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition">
+              Güncelle
+            </button>
+          </div>
+        </div>
+
+        <!-- Export / Import -->
+        <div class="grid grid-cols-2 gap-3">
+          <button id="exportJsonBtn" type="button" class="flex flex-col items-center justify-center gap-1.5 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/50 transition text-center">
+            <i data-lucide="download" class="w-5 h-5 text-indigo-600"></i>
+            <span class="text-xs font-bold text-slate-800">Yedeği İndir</span>
+            <span class="text-[11px] text-slate-500">JSON dosyası</span>
+          </button>
+
+          <label for="importJsonInput" class="cursor-pointer flex flex-col items-center justify-center gap-1.5 p-3.5 rounded-xl border border-slate-200 hover:border-emerald-300 hover:bg-emerald-50/50 transition text-center">
+            <i data-lucide="upload" class="w-5 h-5 text-emerald-600"></i>
+            <span class="text-xs font-bold text-slate-800">Yedekten Yükle</span>
+            <span class="text-[11px] text-slate-500">JSON seç</span>
+            <input id="importJsonInput" type="file" accept="application/json,.json" class="hidden" />
+          </label>
+        </div>
+
+        <!-- Reset Current Month -->
+        <div class="pt-3 border-t border-slate-100">
+          <div id="resetConfirmArea" class="flex items-center justify-between gap-2">
+            <span class="text-xs text-slate-500">Sadece bu ayın verilerini sıfırla</span>
+            <button id="askResetMonthBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 transition">
+              Bu Ayı Sıfırla
+            </button>
+          </div>
+          <div id="resetConfirmButtons" class="hidden items-center justify-between gap-2 bg-rose-50 border border-rose-200 rounded-xl p-2.5">
+            <span class="text-xs font-semibold text-rose-800">Emin misin?</span>
+            <div class="flex gap-2">
+              <button id="cancelResetMonthBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700">Vazgeç</button>
+              <button id="confirmResetMonthBtn" type="button" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-xs font-semibold hover:bg-rose-700">Evet, Sıfırla</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
+    <div class="bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2">
+      <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+      <span id="toastText">Kaydedildi</span>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'monthly_bullet_tracker_v1';
+
+      const MONTHS_EN = [
+        'JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE',
+        'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'
+      ];
+      const MONTHS_TR = [
+        'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
+        'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'
+      ];
+      const MONTHS_TR_SHORT = [
+        'Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz',
+        'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'
+      ];
+
+      const MOOD_LEVELS = [
+        { value: 1, label: 'SAD', short: 'Sad', emoji: '😔' },
+        { value: 2, label: 'TIRED', short: 'Tired', emoji: '😴' },
+        { value: 3, label: 'NEUTRAL', short: 'Neutral', emoji: '😐' },
+        { value: 4, label: 'HAPPY', short: 'Happy', emoji: '😊' },
+        { value: 5, label: 'VERY HAPPY', short: 'Very Happy', emoji: '😄' }
+      ];
+
+      const PROD_LEVELS = [
+        { value: 1, label: 'LOW PRODUCTIVE', short: 'Low', color: 'text-rose-600' },
+        { value: 2, label: 'SLIGHTLY PRODUCTIVE', short: 'Slightly', color: 'text-orange-600' },
+        { value: 3, label: 'MODERATELY PRODUCTIVE', short: 'Moderately', color: 'text-amber-600' },
+        { value: 4, label: 'PRODUCTIVE', short: 'Productive', color: 'text-emerald-600' },
+        { value: 5, label: 'HIGHLY PRODUCTIVE', short: 'Highly', color: 'text-violet-600' }
+      ];
+
+      const DEFAULT_TASKS = [
+        { id: 't1', name: 'WAKE UP AT 5 AM' },
+        { id: 't2', name: 'PRAY 5 DAILY PRAYERS' },
+        { id: 't3', name: 'READ QURAN' },
+        { id: 't4', name: 'EAT HEALTHY' },
+        { id: 't5', name: '10K STEPS' },
+        { id: 't6', name: 'WORKOUT' },
+        { id: 't7', name: 'STUDY > 3 HRS' },
+        { id: 't8', name: 'REVISE TOPIC' },
+        { id: 't9', name: 'SOCIAL MEDIA < 1.5 HRS' },
+        { id: 't10', name: 'CLEAN THE ROOM' },
+        { id: 't11', name: 'PREPARE FOR TOMORROW' },
+        { id: 't12', name: 'NO SOFT DRINKS' },
+        { id: 't13', name: 'NO PROCRASTINATION' }
+      ];
+
+      // Initial data matching IMG_1255.jpeg (December 2026, Day 1 entries)
+      function createDefaultDec2026() {
+        return {
+          motto: 'FINISHING THE YEAR STRONG',
+          tasks: DEFAULT_TASKS.map(t => ({ ...t })),
+          // checks[taskId][day] = 'done' | 'miss'
+          checks: {
+            t1: { 1: 'done' },
+            t2: { 1: 'done' },
+            t3: { 1: 'done' },
+            t4: { 1: 'miss' },
+            t5: { 1: 'miss' },
+            t6: { 1: 'miss' },
+            t7: { 1: 'done' },
+            t8: { 1: 'done' },
+            t9: { 1: 'miss' },
+            t10: { 1: 'done' },
+            t11: { 1: 'done' },
+            t12: { 1: 'done' },
+            t13: { 1: 'miss' }
+          },
+          sleep: { 1: 6 },
+          mood: { 1: 4 },         // HAPPY
+          productivity: { 1: 2 }  // SLIGHTLY PRODUCTIVE
+        };
+      }
+
+      function createEmptyMonth(templateTasks) {
+        return {
+          motto: 'STAY CONSISTENT',
+          tasks: (templateTasks || DEFAULT_TASKS).map(t => ({ ...t })),
+          checks: {},
+          sleep: {},
+          mood: {},
+          productivity: {}
+        };
+      }
+
+      let storageAvailable = true;
+      function loadState() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object' && parsed.months) {
+              return parsed;
+            }
+          }
+        } catch (err) {
+          storageAvailable = false;
+        }
+        return {
+          currentYear: 2026,
+          currentMonth: 11, // 0-indexed -> 11 = December
+          selectedDay: 2,
+          activeView: 'notebook',
+          months: {
+            '2026-12': createDefaultDec2026()
+          }
+        };
+      }
+
+      let state = loadState();
+      let sleepChartInstance = null;
+      let moodChartInstance = null;
+      let prodChartInstance = null;
+      let toastTimer = null;
+
+      function getMonthKey(year, monthIndex) {
+        return year + '-' + String(monthIndex + 1).padStart(2, '0');
+      }
+
+      function getDaysInMonth(year, monthIndex) {
+        return new Date(year, monthIndex + 1, 0).getDate();
+      }
+
+      function ensureCurrentMonth() {
+        const key = getMonthKey(state.currentYear, state.currentMonth);
+        if (!state.months[key]) {
+          // Copy task list from December 2026 or any existing month if available
+          const existingKeys = Object.keys(state.months);
+          const refTasks = existingKeys.length
+            ? state.months[existingKeys[existingKeys.length - 1]].tasks
+            : DEFAULT_TASKS;
+          state.months[key] = createEmptyMonth(refTasks);
+        }
+        const maxDays = getDaysInMonth(state.currentYear, state.currentMonth);
+        if (!state.selectedDay || state.selectedDay > maxDays) {
+          state.selectedDay = 1;
+        }
+        return state.months[key];
+      }
+
+      function saveState(showNotice) {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          storageAvailable = true;
+          updateSaveIndicator(true);
+        } catch (err) {
+          storageAvailable = false;
+          updateSaveIndicator(false);
+        }
+        if (showNotice) {
+          showToast(showNotice);
+        }
+      }
+
+      function updateSaveIndicator(ok) {
+        const el = document.getElementById('saveStatus');
+        const info = document.getElementById('storageInfo');
+        if (!el || !info) return;
+        if (ok) {
+          el.className = 'inline-flex items-center gap-1 text-emerald-700 font-medium';
+          el.innerHTML = '<i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i><span>Otomatik kaydedildi</span>';
+          info.textContent = 'Tarayıcı hafızasında saklanıyor';
+        } else {
+          el.className = 'inline-flex items-center gap-1 text-amber-700 font-medium';
+          el.innerHTML = '<i data-lucide="alert-circle" class="w-3.5 h-3.5"></i><span>Geçici oturum</span>';
+          info.textContent = 'Yedekle butonundan JSON indir';
+        }
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        const text = document.getElementById('toastText');
+        if (!toast || !text) return;
+        text.textContent = msg;
+        toast.classList.remove('opacity-0', 'translate-y-2');
+        toast.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-2');
+          toast.classList.remove('opacity-100', 'translate-y-0');
+        }, 2000);
+      }
+
+      // ---------- RENDER HEADER & KPIs ----------
+      function renderHeader() {
+        const monthData = ensureCurrentMonth();
+        const mNameEn = MONTHS_EN[state.currentMonth];
+        const mNameTrShort = MONTHS_TR_SHORT[state.currentMonth];
+
+        document.getElementById('headerMonthTitle').textContent = mNameEn + ' ' + state.currentYear;
+        document.getElementById('headerMottoBadge').textContent = monthData.motto || 'FINISHING THE YEAR STRONG';
+        document.getElementById('monthShortLabel').textContent = mNameTrShort + ' ' + state.currentYear;
+
+        // Active tab styling
+        const tabNotebook = document.getElementById('tabNotebookBtn');
+        const tabDaily = document.getElementById('tabDailyBtn');
+        const notebookView = document.getElementById('notebookView');
+        const dailyView = document.getElementById('dailyView');
+
+        if (state.activeView === 'daily') {
+          tabDaily.className = 'px-3 py-1.5 rounded-md text-xs font-semibold transition bg-white text-slate-900 shadow-sm';
+          tabNotebook.className = 'px-3 py-1.5 rounded-md text-xs font-semibold transition text-slate-600 hover:text-slate-900';
+          notebookView.classList.add('hidden');
+          dailyView.classList.remove('hidden');
+        } else {
+          tabNotebook.className = 'px-3 py-1.5 rounded-md text-xs font-semibold transition bg-white text-slate-900 shadow-sm';
+          tabDaily.className = 'px-3 py-1.5 rounded-md text-xs font-semibold transition text-slate-600 hover:text-slate-900';
+          dailyView.classList.add('hidden');
+          notebookView.classList.remove('hidden');
+        }
+      }
+
+      function renderKPIs() {
+        const monthData = ensureCurrentMonth();
+        let doneCount = 0;
+        let markedCount = 0;
+
+        monthData.tasks.forEach(task => {
+          const row = monthData.checks[task.id] || {};
+          Object.values(row).forEach(val => {
+            if (val === 'done') {
+              doneCount++;
+              markedCount++;
+            } else if (val === 'miss') {
+              markedCount++;
+            }
+          });
+        });
+
+        const rate = markedCount > 0 ? Math.round((doneCount / markedCount) * 100) : 0;
+        document.getElementById('kpiTaskRate').textContent = rate + '%';
+        document.getElementById('kpiTaskDetail').textContent = doneCount + ' / ' + markedCount + ' işaretli';
+
+        // Sleep avg
+        const sleepVals = Object.values(monthData.sleep).filter(v => typeof v === 'number' && !isNaN(v));
+        if (sleepVals.length > 0) {
+          const avg = sleepVals.reduce((a, b) => a + b, 0) / sleepVals.length;
+          document.getElementById('kpiAvgSleep').textContent = avg.toFixed(1) + ' sa';
+          document.getElementById('kpiSleepDays').textContent = sleepVals.length + ' gün kayıtlı';
+          document.getElementById('sleepChartSummary').textContent = 'Ort: ' + avg.toFixed(1) + ' saat (' + sleepVals.length + ' gün)';
+        } else {
+          document.getElementById('kpiAvgSleep').textContent = '—';
+          document.getElementById('kpiSleepDays').textContent = '0 gün kayıtlı';
+          document.getElementById('sleepChartSummary').textContent = 'Kayıt yok';
+        }
+
+        // Mood avg
+        const moodVals = Object.values(monthData.mood).filter(v => typeof v === 'number');
+        if (moodVals.length > 0) {
+          const avgM = Math.round(moodVals.reduce((a, b) => a + b, 0) / moodVals.length);
+          const found = MOOD_LEVELS.find(m => m.value === avgM) || MOOD_LEVELS[2];
+          document.getElementById('kpiMoodLabel').textContent = found.emoji + ' ' + found.short;
+          document.getElementById('moodChartSummary').textContent = 'Kayıt: ' + moodVals.length + ' gün';
+        } else {
+          document.getElementById('kpiMoodLabel').textContent = '—';
+          document.getElementById('moodChartSummary').textContent = 'Kayıt: 0 gün';
+        }
+
+        // Productivity avg
+        const prodVals = Object.values(monthData.productivity).filter(v => typeof v === 'number');
+        if (prodVals.length > 0) {
+          const avgP = Math.round(prodVals.reduce((a, b) => a + b, 0) / prodVals.length);
+          const foundP = PROD_LEVELS.find(p => p.value === avgP) || PROD_LEVELS[2];
+          document.getElementById('kpiProdLabel').textContent = foundP.short;
+          document.getElementById('prodChartSummary').textContent = 'Kayıt: ' + prodVals.length + ' gün';
+        } else {
+          document.getElementById('kpiProdLabel').textContent = '—';
+          document.getElementById('prodChartSummary').textContent = 'Kayıt: 0 gün';
+        }
+      }
+
+      // ---------- RENDER 31-DAY TASK GRID ----------
+      function renderTaskTable() {
+        const monthData = ensureCurrentMonth();
+        const daysCount = getDaysInMonth(state.currentYear, state.currentMonth);
+        const headRow = document.getElementById('taskTableHeadRow');
+        const tbody = document.getElementById('taskTableBody');
+
+        let headHtml = '<th class="sticky left-0 z-20 bg-slate-50 px-4 py-3 min-w-[200px] sm:min-w-[230px] border-r border-slate-200 text-xs font-extrabold text-slate-700 uppercase">GÖREVLER</th>';
+        for (let d = 1; d <= daysCount; d++) {
+          const isSelected = d === state.selectedDay;
+          headHtml += '<th data-select-day="' + d + '" class="cursor-pointer px-1 py-2.5 text-center min-w-[32px] border-r border-slate-100 transition ' +
+            (isSelected ? 'bg-indigo-600 text-white font-extrabold' : 'hover:bg-slate-200/70 text-slate-600') +
+            '" title="' + d + ' ' + MONTHS_TR[state.currentMonth] + '">' + d + '</th>';
+        }
+        headHtml += '<th class="px-3 py-2.5 text-center min-w-[60px] text-xs font-bold text-slate-600">TOPLAM</th>';
+        headRow.innerHTML = headHtml;
+
+        if (monthData.tasks.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="' + (daysCount + 2) + '" class="px-6 py-8 text-center text-sm text-slate-400">Henüz görev eklenmemiş. Yukarıdan yeni bir görev ekleyebilirsin.</td></tr>';
+          return;
+        }
+
+        let bodyHtml = '';
+        monthData.tasks.forEach(task => {
+          const rowChecks = monthData.checks[task.id] || {};
+          let doneInRow = 0;
+
+          let cellsHtml = '';
+          for (let d = 1; d <= daysCount; d++) {
+            const status = rowChecks[d] || '';
+            if (status === 'done') doneInRow++;
+            const isSelected = d === state.selectedDay;
+            let cellContent = '';
+            let cellBg = isSelected ? 'bg-indigo-50/40 hover:bg-indigo-100/60' : 'hover:bg-slate-100/80';
+
+            if (status === 'done') {
+              cellContent = '<span class="text-emerald-600 font-black text-sm leading-none">✓</span>';
+              cellBg = isSelected ? 'bg-emerald-100/80 hover:bg-emerald-100' : 'bg-emerald-50/70 hover:bg-emerald-100/70';
+            } else if (status === 'miss') {
+              cellContent = '<span class="text-rose-500 font-bold text-xs leading-none">✗</span>';
+              cellBg = isSelected ? 'bg-rose-100/80 hover:bg-rose-100' : 'bg-rose-50/70 hover:bg-rose-100/70';
+            }
+
+            cellsHtml += '<td class="p-0 border-r border-slate-100 text-center">' +
+              '<button type="button" data-task-id="' + task.id + '" data-day="' + d + '" class="task-cell w-full h-9 flex items-center justify-center ' + cellBg + '" aria-label="' + escapeHtml(task.name) + ' gün ' + d + '">' +
+              cellContent +
+              '</button></td>';
+          }
+
+          bodyHtml += '<tr class="group hover:bg-slate-50/60">' +
+            '<td class="sticky left-0 z-10 bg-white group-hover:bg-slate-50 px-3 sm:px-4 py-2 border-r border-slate-200 font-semibold text-slate-800 text-xs sm:text-[13px]">' +
+            '<div class="flex items-center justify-between gap-2">' +
+            '<span class="truncate" title="' + escapeHtml(task.name) + '">' + escapeHtml(task.name) + '</span>' +
+            '<button type="button" data-delete-task="' + task.id + '" title="Görevi sil" class="opacity-0 group-hover:opacity-100 focus:opacity-100 p-1 rounded text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition shrink-0">' +
+            '<i data-lucide="trash-2" class="w-3.5 h-3.5"></i>' +
+            '</button>' +
+            '</div></td>' +
+            cellsHtml +
+            '<td class="px-2 py-2 text-center text-xs font-bold text-slate-700 bg-slate-50/50">' + doneInRow + '</td>' +
+            '</tr>';
+        });
+
+        tbody.innerHTML = bodyHtml;
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      // ---------- QUICK METRIC CONTROLS (NOTEBOOK VIEW) ----------
+      function renderQuickMetricControls() {
+        const monthData = ensureCurrentMonth();
+        const daysCount = getDaysInMonth(state.currentYear, state.currentMonth);
+        const day = state.selectedDay;
+
+        // Populate day dropdown
+        const select = document.getElementById('chartDaySelect');
+        let opts = '';
+        for (let d = 1; d <= daysCount; d++) {
+          opts += '<option value="' + d + '"' + (d === day ? ' selected' : '') + '>' + d + ' ' + MONTHS_TR[state.currentMonth] + '</option>';
+        }
+        select.innerHTML = opts;
+
+        // Sleep input
+        const currentSleep = monthData.sleep[day];
+        const sleepRange = document.getElementById('quickSleepRange');
+        const sleepBadge = document.getElementById('quickSleepValueBadge');
+        if (typeof currentSleep === 'number') {
+          sleepRange.value = currentSleep;
+          sleepBadge.textContent = currentSleep + ' saat';
+        } else {
+          sleepRange.value = 7;
+          sleepBadge.textContent = 'Kayıt yok (7s)';
+        }
+
+        // Mood buttons
+        const currentMood = monthData.mood[day];
+        const moodWrap = document.getElementById('quickMoodButtons');
+        moodWrap.innerHTML = MOOD_LEVELS.map(m => {
+          const active = currentMood === m.value;
+          return '<button type="button" data-quick-mood="' + m.value + '" title="' + m.label + '" class="flex flex-col items-center justify-center py-1.5 px-1 rounded-lg border text-center transition ' +
+            (active
+              ? 'bg-amber-500 text-white border-amber-600 shadow-xs scale-[1.03]'
+              : 'bg-white text-slate-700 border-amber-200/80 hover:bg-amber-100/70') +
+            '"><span class="text-base leading-none">' + m.emoji + '</span><span class="text-[9px] font-bold mt-1 truncate max-w-full">' + m.short + '</span></button>';
+        }).join('');
+
+        // Productivity buttons
+        const currentProd = monthData.productivity[day];
+        const prodWrap = document.getElementById('quickProdButtons');
+        prodWrap.innerHTML = PROD_LEVELS.map(p => {
+          const active = currentProd === p.value;
+          return '<button type="button" data-quick-prod="' + p.value + '" title="' + p.label + '" class="flex flex-col items-center justify-center py-1.5 px-1 rounded-lg border text-center transition ' +
+            (active
+              ? 'bg-violet-600 text-white border-violet-700 shadow-xs scale-[1.03]'
+              : 'bg-white text-slate-700 border-violet-200/80 hover:bg-violet-100/70') +
+            '"><span class="text-xs font-extrabold leading-none">' + p.value + '</span><span class="text-[9px] font-bold mt-1 truncate max-w-full">' + p.short + '</span></button>';
+        }).join('');
+      }
+
+      // ---------- CHARTS (Chart.js) ----------
+      function renderCharts() {
+        if (typeof window.Chart === 'undefined') return;
+        const monthData = ensureCurrentMonth();
+        const daysCount = getDaysInMonth(state.currentYear, state.currentMonth);
+        const labels = Array.from({ length: daysCount }, (_, i) => String(i + 1));
+
+        const sleepSeries = labels.map((_, idx) => {
+          const v = monthData.sleep[idx + 1];
+          return typeof v === 'number' ? v : null;
+        });
+        const moodSeries = labels.map((_, idx) => {
+          const v = monthData.mood[idx + 1];
+          return typeof v === 'number' ? v : null;
+        });
+        const prodSeries = labels.map((_, idx) => {
+          const v = monthData.productivity[idx + 1];
+          return typeof v === 'number' ? v : null;
+        });
+
+        const commonClick = (evt, elements) => {
+          if (elements && elements.length > 0) {
+            const clickedDay = elements[0].index + 1;
+            state.selectedDay = clickedDay;
+            saveState();
+            renderAll();
+          }
+        };
+
+        // 1. Sleep Chart
+        if (sleepChartInstance) sleepChartInstance.destroy();
+        sleepChartInstance = new window.Chart(document.getElementById('sleepChart').getContext('2d'), {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [{
+              label: 'Uyku (Saat)',
+              data: sleepSeries,
+              borderColor: '#0284c7',
+              backgroundColor: 'rgba(14, 165, 233, 0.14)',
+              pointBackgroundColor: '#0f172a',
+              pointBorderColor: '#ffffff',
+              pointBorderWidth: 2,
+              pointRadius: 5,
+              pointHoverRadius: 7,
+              tension: 0.25,
+              spanGaps: true,
+              fill: true
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            onClick: commonClick,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  title: items => items[0].label + ' ' + MONTHS_TR[state.currentMonth],
+                  label: ctx => ctx.parsed.y + ' saat uyku'
+                }
+              }
+            },
+            scales: {
+              y: {
+                min: 0,
+                max: 12,
+                ticks: { stepSize: 2, color: '#475569', font: { size: 11, weight: '600' } },
+                grid: { color: 'rgba(148,163,184,0.2)' }
+              },
+              x: {
+                ticks: { color: '#64748b', font: { size: 10, weight: '600' } },
+                grid: { color: 'rgba(148,163,184,0.12)' }
+              }
+            }
+          }
+        });
+
+        // 2. Mood Chart
+        if (moodChartInstance) moodChartInstance.destroy();
+        moodChartInstance = new window.Chart(document.getElementById('moodChart').getContext('2d'), {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [{
+              label: 'Mood',
+              data: moodSeries,
+              borderColor: '#d97706',
+              backgroundColor: 'rgba(245, 158, 11, 0.14)',
+              pointBackgroundColor: '#0f172a',
+              pointBorderColor: '#ffffff',
+              pointBorderWidth: 2,
+              pointRadius: 5,
+              pointHoverRadius: 7,
+              tension: 0.25,
+              spanGaps: true,
+              fill: true
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            onClick: commonClick,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  title: items => items[0].label + ' ' + MONTHS_TR[state.currentMonth],
+                  label: ctx => {
+                    const m = MOOD_LEVELS.find(item => item.value === ctx.parsed.y);
+                    return m ? m.emoji + ' ' + m.label : '';
+                  }
+                }
+              }
+            },
+            scales: {
+              y: {
+                min: 0.5,
+                max: 5.5,
+                ticks: {
+                  stepSize: 1,
+                  color: '#475569',
+                  font: { size: 10, weight: '700' },
+                  callback: val => {
+                    const m = MOOD_LEVELS.find(item => item.value === val);
+                    return m ? m.label : '';
+                  }
+                },
+                grid: { color: 'rgba(148,163,184,0.2)' }
+              },
+              x: {
+                ticks: { color: '#64748b', font: { size: 10, weight: '600' } },
+                grid: { color: 'rgba(148,163,184,0.12)' }
+              }
+            }
+          }
+        });
+
+        // 3. Productivity Chart
+        if (prodChartInstance) prodChartInstance.destroy();
+        prodChartInstance = new window.Chart(document.getElementById('prodChart').getContext('2d'), {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [{
+              label: 'Productivity',
+              data: prodSeries,
+              borderColor: '#7c3aed',
+              backgroundColor: 'rgba(124, 58, 237, 0.13)',
+              pointBackgroundColor: '#0f172a',
+              pointBorderColor: '#ffffff',
+              pointBorderWidth: 2,
+              pointRadius: 5,
+              pointHoverRadius: 7,
+              tension: 0.25,
+              spanGaps: true,
+              fill: true
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            onClick: commonClick,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  title: items => items[0].label + ' ' + MONTHS_TR[state.currentMonth],
+                  label: ctx => {
+                    const p = PROD_LEVELS.find(item => item.value === ctx.parsed.y);
+                    return p ? p.label : '';
+                  }
+                }
+              }
+            },
+            scales: {
+              y: {
+                min: 0.5,
+                max: 5.5,
+                ticks: {
+                  stepSize: 1,
+                  color: '#475569',
+                  font: { size: 10, weight: '700' },
+                  callback: val => {
+                    const p = PROD_LEVELS.find(item => item.value === val);
+                    return p ? p.label : '';
+                  }
+                },
+                grid: { color: 'rgba(148,163,184,0.2)' }
+              },
+              x: {
+                ticks: { color: '#64748b', font: { size: 10, weight: '600' } },
+                grid: { color: 'rgba(148,163,184,0.12)' }
+              }
+            }
+          }
+        });
+      }
+
+      // ---------- RENDER DAILY FOCUSED VIEW ----------
+      function renderDailyView() {
+        const monthData = ensureCurrentMonth();
+        const day = state.selectedDay;
+
+        document.getElementById('dailyDateTitle').textContent =
+          day + ' ' + MONTHS_TR[state.currentMonth] + ' ' + state.currentYear;
+
+        let doneToday = 0;
+        const listEl = document.getElementById('dailyTaskList');
+        listEl.innerHTML = monthData.tasks.map(task => {
+          const st = (monthData.checks[task.id] && monthData.checks[task.id][day]) || '';
+          if (st === 'done') doneToday++;
+          const cardCls = st === 'done'
+            ? 'border-emerald-300 bg-emerald-50/70'
+            : st === 'miss'
+              ? 'border-rose-300 bg-rose-50/70'
+              : 'border-slate-200 bg-white';
+
+          return '<div class="flex items-center justify-between gap-2 p-3 rounded-xl border ' + cardCls + ' transition">' +
+            '<span class="text-xs sm:text-sm font-semibold text-slate-800 truncate">' + escapeHtml(task.name) + '</span>' +
+            '<div class="flex items-center gap-1.5 shrink-0">' +
+            '<button type="button" data-daily-set="done" data-task-id="' + task.id + '" class="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm border transition ' +
+            (st === 'done' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-emerald-600 border-slate-200 hover:bg-emerald-50') + '">✓</button>' +
+            '<button type="button" data-daily-set="miss" data-task-id="' + task.id + '" class="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-xs border transition ' +
+            (st === 'miss' ? 'bg-rose-500 text-white border-rose-500' : 'bg-white text-rose-500 border-slate-200 hover:bg-rose-50') + '">✗</button>' +
+            '</div></div>';
+        }).join('');
+
+        document.getElementById('dailyProgressSub').textContent =
+          doneToday + ' / ' + monthData.tasks.length + ' görev tamamlandı';
+
+        // Sleep
+        const sVal = monthData.sleep[day];
+        const dRange = document.getElementById('dailySleepRange');
+        const dValEl = document.getElementById('dailySleepVal');
+        if (typeof sVal === 'number') {
+          dRange.value = sVal;
+          dValEl.textContent = sVal + ' saat';
+        } else {
+          dRange.value = 7;
+          dValEl.textContent = 'Kayıt yok';
+        }
+
+        // Mood
+        const mVal = monthData.mood[day];
+        const foundM = MOOD_LEVELS.find(m => m.value === mVal);
+        document.getElementById('dailyMoodVal').textContent = foundM ? foundM.emoji + ' ' + foundM.label : 'Seçilmedi';
+        document.getElementById('dailyMoodPicker').innerHTML = [...MOOD_LEVELS].reverse().map(m => {
+          const active = mVal === m.value;
+          return '<button type="button" data-quick-mood="' + m.value + '" class="w-full flex items-center justify-between px-3 py-1.5 rounded-lg text-xs font-semibold border transition ' +
+            (active ? 'bg-amber-500 text-white border-amber-600' : 'bg-white text-slate-700 border-amber-200/80 hover:bg-amber-100/70') +
+            '"><span>' + m.label + '</span><span>' + m.emoji + '</span></button>';
+        }).join('');
+
+        // Productivity
+        const pVal = monthData.productivity[day];
+        const foundP = PROD_LEVELS.find(p => p.value === pVal);
+        document.getElementById('dailyProdVal').textContent = foundP ? foundP.short : 'Seçilmedi';
+        document.getElementById('dailyProdPicker').innerHTML = [...PROD_LEVELS].reverse().map(p => {
+          const active = pVal === p.value;
+          return '<button type="button" data-quick-prod="' + p.value + '" class="w-full flex items-center justify-between px-3 py-1.5 rounded-lg text-xs font-semibold border transition ' +
+            (active ? 'bg-violet-600 text-white border-violet-700' : 'bg-white text-slate-700 border-violet-200/80 hover:bg-violet-100/70') +
+            '"><span>' + p.label + '</span><span class="opacity-75">' + p.value + '/5</span></button>';
+        }).join('');
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function renderAll() {
+        renderHeader();
+        renderKPIs();
+        renderTaskTable();
+        renderQuickMetricControls();
+        renderDailyView();
+        renderCharts();
+        updateSaveIndicator(storageAvailable);
+      }
+
+      // ---------- EVENT LISTENERS ----------
+      // Month navigation
+      document.getElementById('prevMonthBtn').addEventListener('click', () => {
+        if (state.currentMonth === 0) {
+          state.currentMonth = 11;
+          state.currentYear -= 1;
+        } else {
+          state.currentMonth -= 1;
+        }
+        state.selectedDay = 1;
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('nextMonthBtn').addEventListener('click', () => {
+        if (state.currentMonth === 11) {
+          state.currentMonth = 0;
+          state.currentYear += 1;
+        } else {
+          state.currentMonth += 1;
+        }
+        state.selectedDay = 1;
+        saveState();
+        renderAll();
+      });
+
+      // View tabs
+      document.getElementById('tabNotebookBtn').addEventListener('click', () => {
+        state.activeView = 'notebook';
+        saveState();
+        renderAll();
+      });
+      document.getElementById('tabDailyBtn').addEventListener('click', () => {
+        state.activeView = 'daily';
+        saveState();
+        renderAll();
+      });
+
+      // Add new task
+      document.getElementById('addTaskForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const input = document.getElementById('newTaskInput');
+        const val = input.value.trim().toUpperCase();
+        if (!val) return;
+        const monthData = ensureCurrentMonth();
+        const newId = 't_' + Date.now();
+        monthData.tasks.push({ id: newId, name: val });
+        input.value = '';
+        saveState('Yeni görev eklendi');
+        renderAll();
+      });
+
+      // Table delegation: toggle cell, delete task, select day header
+      document.getElementById('taskTableHeadRow').addEventListener('click', e => {
+        const th = e.target.closest('[data-select-day]');
+        if (!th) return;
+        state.selectedDay = Number(th.dataset.selectDay);
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('taskTableBody').addEventListener('click', e => {
+        const delBtn = e.target.closest('[data-delete-task]');
+        if (delBtn) {
+          const tid = delBtn.dataset.deleteTask;
+          const monthData = ensureCurrentMonth();
+          monthData.tasks = monthData.tasks.filter(t => t.id !== tid);
+          delete monthData.checks[tid];
+          saveState('Görev silindi');
+          renderAll();
+          return;
+        }
+
+        const cellBtn = e.target.closest('[data-task-id][data-day]');
+        if (!cellBtn) return;
+        const tid = cellBtn.dataset.taskId;
+        const day = Number(cellBtn.dataset.day);
+        const monthData = ensureCurrentMonth();
+        if (!monthData.checks[tid]) monthData.checks[tid] = {};
+        const cur = monthData.checks[tid][day] || '';
+        const next = cur === '' ? 'done' : cur === 'done' ? 'miss' : '';
+        if (next === '') {
+          delete monthData.checks[tid][day];
+        } else {
+          monthData.checks[tid][day] = next;
+        }
+        state.selectedDay = day;
+        saveState();
+        renderAll();
+      });
+
+      // Quick day dropdown
+      document.getElementById('chartDaySelect').addEventListener('change', e => {
+        state.selectedDay = Number(e.target.value);
+        saveState();
+        renderAll();
+      });
+
+      // Quick Sleep slider & buttons
+      document.getElementById('quickSleepRange').addEventListener('input', e => {
+        document.getElementById('quickSleepValueBadge').textContent = e.target.value + ' saat';
+      });
+      document.getElementById('quickSleepSaveBtn').addEventListener('click', () => {
+        const monthData = ensureCurrentMonth();
+        monthData.sleep[state.selectedDay] = parseFloat(document.getElementById('quickSleepRange').value);
+        saveState(state.selectedDay + '. gün uykusu kaydedildi');
+        renderAll();
+      });
+      document.getElementById('quickSleepClearBtn').addEventListener('click', () => {
+        const monthData = ensureCurrentMonth();
+        delete monthData.sleep[state.selectedDay];
+        saveState('Uyku kaydı temizlendi');
+        renderAll();
+      });
+
+      // Quick Mood & Productivity delegation (works in both Notebook & Daily views)
+      document.addEventListener('click', e => {
+        const moodBtn = e.target.closest('[data-quick-mood]');
+        if (moodBtn) {
+          const monthData = ensureCurrentMonth();
+          monthData.mood[state.selectedDay] = Number(moodBtn.dataset.quickMood);
+          saveState('Ruh hali kaydedildi');
+          renderAll();
+          return;
+        }
+
+        const prodBtn = e.target.closest('[data-quick-prod]');
+        if (prodBtn) {
+          const monthData = ensureCurrentMonth();
+          monthData.productivity[state.selectedDay] = Number(prodBtn.dataset.quickProd);
+          saveState('Verimlilik kaydedildi');
+          renderAll();
+          return;
+        }
+
+        const dailySetBtn = e.target.closest('[data-daily-set]');
+        if (dailySetBtn) {
+          const tid = dailySetBtn.dataset.taskId;
+          const desired = dailySetBtn.dataset.dailySet;
+          const monthData = ensureCurrentMonth();
+          if (!monthData.checks[tid]) monthData.checks[tid] = {};
+          if (monthData.checks[tid][state.selectedDay] === desired) {
+            delete monthData.checks[tid][state.selectedDay];
+          } else {
+            monthData.checks[tid][state.selectedDay] = desired;
+          }
+          saveState();
+          renderAll();
+        }
+      });
+
+      document.getElementById('quickMoodClearBtn').addEventListener('click', () => {
+        const monthData = ensureCurrentMonth();
+        delete monthData.mood[state.selectedDay];
+        saveState('Ruh hali temizlendi');
+        renderAll();
+      });
+      document.getElementById('quickProdClearBtn').addEventListener('click', () => {
+        const monthData = ensureCurrentMonth();
+        delete monthData.productivity[state.selectedDay];
+        saveState('Verimlilik temizlendi');
+        renderAll();
+      });
+
+      // Daily view navigation & sleep
+      document.getElementById('dailyPrevDayBtn').addEventListener('click', () => {
+        if (state.selectedDay > 1) {
+          state.selectedDay -= 1;
+          saveState();
+          renderAll();
+        }
+      });
+      document.getElementById('dailyNextDayBtn').addEventListener('click', () => {
+        const maxD = getDaysInMonth(state.currentYear, state.currentMonth);
+        if (state.selectedDay < maxD) {
+          state.selectedDay += 1;
+          saveState();
+          renderAll();
+        }
+      });
+      document.getElementById('dailyGoTodayBtn').addEventListener('click', () => {
+        state.currentYear = 2026;
+        state.currentMonth = 11;
+        state.selectedDay = 2;
+        saveState();
+        renderAll();
+      });
+      document.getElementById('dailySleepRange').addEventListener('input', e => {
+        document.getElementById('dailySleepVal').textContent = e.target.value + ' saat';
+      });
+      document.getElementById('dailySleepSaveBtn').addEventListener('click', () => {
+        const monthData = ensureCurrentMonth();
+        monthData.sleep[state.selectedDay] = parseFloat(document.getElementById('dailySleepRange').value);
+        saveState('Uyku kaydedildi');
+        renderAll();
+      });
+      document.getElementById('dailySleepClearBtn').addEventListener('click', () => {
+        const monthData = ensureCurrentMonth();
+        delete monthData.sleep[state.selectedDay];
+        saveState('Uyku silindi');
+        renderAll();
+      });
+
+      // Backup & Settings Modal
+      const backupModal = document.getElementById('backupModal');
+      function openModal() {
+        const monthData = ensureCurrentMonth();
+        document.getElementById('mottoInput').value = monthData.motto || '';
+        document.getElementById('resetConfirmArea').classList.remove('hidden');
+        document.getElementById('resetConfirmButtons').classList.add('hidden');
+        document.getElementById('resetConfirmButtons').classList.remove('flex');
+        backupModal.classList.remove('hidden');
+        backupModal.classList.add('flex');
+      }
+      function closeModal() {
+        backupModal.classList.add('hidden');
+        backupModal.classList.remove('flex');
+      }
+
+      document.getElementById('openBackupModalBtn').addEventListener('click', openModal);
+      document.getElementById('closeBackupModalBtn').addEventListener('click', closeModal);
+      backupModal.addEventListener('click', e => {
+        if (e.target === backupModal) closeModal();
+      });
+
+      document.getElementById('saveMottoBtn').addEventListener('click', () => {
+        const monthData = ensureCurrentMonth();
+        monthData.motto = document.getElementById('mottoInput').value.trim().toUpperCase() || 'FINISHING THE YEAR STRONG';
+        saveState('Başlık güncellendi');
+        renderAll();
+        closeModal();
+      });
+
+      // Export JSON
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'tracker-yedek-' + getMonthKey(state.currentYear, state.currentMonth) + '.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Yedek dosyası indirildi');
+      });
+
+      // Import JSON
+      document.getElementById('importJsonInput').addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (parsed && parsed.months && typeof parsed.months === 'object') {
+              state = parsed;
+              saveState('Yedek başarıyla yüklendi');
+              renderAll();
+              closeModal();
+            } else {
+              showToast('Geçersiz yedek dosyası');
+            }
+          } catch (err) {
+            showToast('Dosya okunamadı');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      // Reset current month (2-step in-modal confirm)
+      document.getElementById('askResetMonthBtn').addEventListener('click', () => {
+        document.getElementById('resetConfirmArea').classList.add('hidden');
+        document.getElementById('resetConfirmButtons').classList.remove('hidden');
+        document.getElementById('resetConfirmButtons').classList.add('flex');
+      });
+      document.getElementById('cancelResetMonthBtn').addEventListener('click', () => {
+        document.getElementById('resetConfirmArea').classList.remove('hidden');
+        document.getElementById('resetConfirmButtons').classList.add('hidden');
+        document.getElementById('resetConfirmButtons').classList.remove('flex');
+      });
+      document.getElementById('confirmResetMonthBtn').addEventListener('click', () => {
+        const key = getMonthKey(state.currentYear, state.currentMonth);
+        const currentTasks = state.months[key] ? state.months[key].tasks : DEFAULT_TASKS;
+        state.months[key] = createEmptyMonth(currentTasks);
+        if (key === '2026-12') {
+          state.months[key].motto = 'FINISHING THE YEAR STRONG';
+        }
+        saveState('Bu ay sıfırlandı');
+        renderAll();
+        closeModal();
+      });
+
+      // Init
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
